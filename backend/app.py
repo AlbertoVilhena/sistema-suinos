@@ -2601,7 +2601,13 @@ def get_dashboard():
     ultimo_mes = hoje - timedelta(days=30)
 
     total_lotes_ativos = Lote.query.filter_by(status='ativo').count()
-    total_animais = Animal.query.filter_by(status='ativo').count()
+    # Rebanho ativo = animais dos lotes ativos (quantidade_atual) + plantel ativo.
+    # A tabela `animais` só tem os animais cadastrados um a um, então não reflete o rebanho real.
+    animais_lotes = int(db.session.query(func.coalesce(func.sum(Lote.quantidade_atual), 0))
+                        .filter(Lote.status == 'ativo').scalar() or 0)
+    total_matrizes = Plantel.query.filter_by(tipo='matriz', status='ativo').count()
+    total_reprodutores = Plantel.query.filter_by(tipo='reprodutor', status='ativo').count()
+    total_animais = animais_lotes + total_matrizes + total_reprodutores
     total_vacinacoes = Vacinacao.query.count()
 
     receitas = db.session.query(func.sum(Financeiro.valor)).filter_by(tipo='receita').scalar() or 0
@@ -2662,6 +2668,9 @@ def get_dashboard():
     return jsonify({
         'total_lotes_ativos': total_lotes_ativos,
         'total_animais': total_animais,
+        'animais_lotes': animais_lotes,
+        'total_matrizes': total_matrizes,
+        'total_reprodutores': total_reprodutores,
         'total_vacinacoes': total_vacinacoes,
         'receitas': round(receitas, 2),
         'despesas': round(total_despesas, 2),

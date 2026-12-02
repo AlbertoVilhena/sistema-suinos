@@ -42,7 +42,8 @@ export default function Dashboard() {
 
   const stats = [
     { icon: '🐖', label: 'Lotes Ativos',  value: data?.total_lotes_ativos ?? 0,      cls: 'green'  },
-    { icon: '🐷', label: 'Animais',        value: data?.total_animais ?? 0,            cls: 'blue'   },
+    { icon: '🐷', label: 'Animais ativos', value: data?.total_animais ?? 0,            cls: 'blue',
+      sub: `${data?.animais_lotes ?? 0} em lotes · ${data?.total_matrizes ?? 0} matrizes · ${data?.total_reprodutores ?? 0} barrões` },
     { icon: '💉', label: 'Vacinações',     value: data?.total_vacinacoes ?? 0,         cls: 'purple' },
     { icon: '🫀', label: 'Partos 30d',     value: data?.partos_realizados_30dias ?? 0,  cls: 'orange' },
     { icon: '📈', label: 'Receitas',       value: fmtK(data?.receitas),               cls: 'teal'   },
@@ -73,6 +74,7 @@ export default function Dashboard() {
             <div style={{ minWidth: 0 }}>
               <div className="stat-value">{s.value}</div>
               <div className="stat-label">{s.label}</div>
+              {s.sub && <div style={{ fontSize: 10, color: '#6c757d', marginTop: 2 }}>{s.sub}</div>}
             </div>
           </div>
         ))}
